@@ -85,4 +85,37 @@ class RenderTest extends TestCase
         }
         $this->actingAs($user)->from(route('outfits.show', $a))->delete(route('outfits.destroy', $a))->assertRedirect(route('outfits.index'));
     }
+
+    public function test_delete_all_renders_removes_files_and_keeps_ratings(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->issueApiToken();
+        $outfit = $user->outfits()->create(['title' => 'A', 'items' => '- a']);
+        $ids = [];
+        foreach (range(1, 3) as $n) {
+            $ids[] = $this->withToken($token)->post('/api/renders', ['image' => UploadedFile::fake()->image("r{$n}.jpg", 60, 80),
+                'outfit_id' => $outfit->id], ['Accept' => 'application/json'])->assertCreated()->json('data.id');
+        }
+        $paths = OutfitRender::query()->get()->flatMap(fn ($r) => array_filter([$r->image_path, $r->thumb_path]))->all();
+        $this->assertNotEmpty($paths);
+        \App\Models\OutfitRating::query()->create(['user_id' => $user->id, 'outfit_id' => $outfit->id, 'render_id' => $ids[0], 'rating' => 8]);
+
+        // Ảnh của tài khoản khác: không đụng
+        $other = User::factory()->create();
+        $otherOutfit = $other->outfits()->create(['title' => 'B', 'items' => '- b']);
+        $this->withToken($other->issueApiToken())->post('/api/renders', ['image' => UploadedFile::fake()->image('o.jpg', 60, 80),
+            'outfit_id' => $otherOutfit->id], ['Accept' => 'application/json'])->assertCreated();
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($token)->deleteJson('/api/renders')->assertStatus(422)->assertJsonValidationErrors('confirm');
+        $this->withToken($token)->deleteJson('/api/renders?confirm=xoa-het-anh')->assertOk()->assertJsonPath('data.renders', 3);
+
+        $this->assertSame(0, OutfitRender::query()->where('user_id', $user->id)->count());
+        $this->assertSame(1, OutfitRender::query()->where('user_id', $other->id)->count());
+        foreach ($paths as $path) {
+            Storage::disk('local')->assertMissing($path);
+        }
+        $this->assertNull(\App\Models\OutfitRating::query()->value('render_id'));
+        $this->assertSame(8, \App\Models\OutfitRating::query()->value('rating'));
+    }
 }

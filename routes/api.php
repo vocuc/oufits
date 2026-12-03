@@ -41,6 +41,7 @@ Route::middleware(EnsureApiToken::class)->group(function () {
 
     // Ảnh gốc lô phối đồ A51
     Route::post('renders', [RenderApiController::class, 'store']);
+    Route::delete('renders', [RenderApiController::class, 'destroyAll']); // ?confirm=xoa-het-anh
     Route::get('outfit-ratings', [RenderApiController::class, 'ratings']);
     Route::get('renders/used-outfits', [RenderApiController::class, 'usedOutfits']);
 

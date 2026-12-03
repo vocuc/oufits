@@ -30,7 +30,7 @@
                 <input type="hidden" name="owner" value="{{ $ownerId }}">
             @endif
             <input type="search" name="tags" value="{{ implode(' ', $selected) }}" data-tag-input
-                   placeholder="Nhập hashtag, vd: thudong vay giaycaogot" autocomplete="off">
+                   placeholder="Nhập hashtag hoặc ID, vd: thudong vay giaycaogot / 2917" autocomplete="off">
             <button class="btn btn--primary">Tìm</button>
         </form>
 
@@ -38,7 +38,7 @@
             <div class="active">
                 <span class="muted">Đang lọc:</span>
                 @foreach ($selected as $tag)
-                    <a href="{{ $toggle($tag) }}" class="chip is-active" title="Bỏ hashtag này">#{{ $tag }} ✕</a>
+                    <a href="{{ $toggle($tag) }}" class="chip is-active" title="Bỏ lọc này">{{ ctype_digit($tag) ? 'ID '.$tag : '#'.$tag }} ✕</a>
                 @endforeach
                 <a href="{{ route('outfits.index', $base) }}" class="clear">Xóa lọc</a>
             </div>

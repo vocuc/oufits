@@ -25,6 +25,7 @@
         {{-- form="pick-form": thẻ nằm ngoài form ghép (trong thẻ có form Xóa, form không được lồng nhau) --}}
         <label class="pick"><input type="checkbox" name="ids[]" value="{{ $outfit->id }}" form="pick-form"> Chọn để ghép</label>
         <a href="{{ route('outfits.show', $outfit) }}" class="card__title">@unless ($outfit->is_public)🔒 @endunless{{ $outfit->title }}</a>
+        <p class="muted">ID {{ $outfit->id }}</p>
         @if ($outfit->style)
             <p class="muted">{{ $outfit->style }}</p>
         @endif

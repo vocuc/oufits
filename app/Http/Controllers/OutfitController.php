@@ -21,11 +21,15 @@ class OutfitController extends Controller
     {
         $user = $request->user();
 
-        // ?tags=thudong,giaycaogot  hoặc nhập "#thudong giaycaogot" vào ô tìm
+        // ?tags=thudong,giaycaogot  hoặc nhập "#thudong giaycaogot" vào ô tìm. Từ là số (vd "2917", "MS2917", "id2917")
+        // = tìm theo ID outfit (2026-12-03); nhiều ID thì ra outfit có 1 trong các ID đó (vẫn lọc thêm theo hashtag nếu có)
         $raw = $request->query('tags', '');
         $selected = collect(preg_split('/[\s,]+/', (string) $raw))
             ->map(fn ($t) => Hashtag::normalize($t))
+            ->map(fn ($t) => preg_match('/^(?:ms|id)?(\d+)$/', $t, $m) ? $m[1] : $t)
             ->filter()->unique()->values()->all();
+        $ids = array_values(array_filter($selected, 'ctype_digit'));
+        $tags = array_values(array_diff($selected, $ids));
 
         // Trang đầu 30 outfit mới nhất, cuộn xuống tải thêm 20 mỗi lần (?offset=)
         $offset = max(0, (int) $request->query('offset', 0));
@@ -35,7 +39,8 @@ class OutfitController extends Controller
         abort_unless($user->canViewOutfitsOf($ownerId), 404);
         $base = $ownerId === $user->id ? [] : ['owner' => $ownerId];
 
-        $query = Outfit::where('user_id', $ownerId)->withAllHashtags($selected);
+        $query = Outfit::where('user_id', $ownerId)->withAllHashtags($tags)
+            ->when($ids, fn (Builder $q) => $q->whereIn('id', $ids));
         $total = (clone $query)->count();
         $outfits = $query->with(['hashtags', 'latestRender'])->withCount('renders')
             ->orderByDesc('created_at')->orderByDesc('id')

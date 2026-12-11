@@ -12,9 +12,10 @@ use Illuminate\Validation\Rule;
 
 /**
  * Kiến thức phối đồ của tài khoản sở hữu token.
- *   GET    /api/styling-rules?shoe_type=&dimension=&source=&min_score=&with_general=1
+ *   GET    /api/styling-rules?shoe_type=&context=&dimension=&source=&min_score=&with_general=1
+ *          context: luật của nhãn đó (henho, dihoc...); context=none: chỉ luật mọi dịp
  *          có shoe_type -> kèm dòng chung (shoe_type null), trừ khi with_general=0
- *   PUT    /api/styling-rules { rules: [...] }   upsert theo (shoe_type, dimension, value, source)
+ *   PUT    /api/styling-rules { rules: [...] }   upsert theo (shoe_type, context, dimension, value, source)
  *   DELETE /api/styling-rules/{id}
  * Nhận định của người dùng (source=user) không ghi / xoá qua API (Claude dùng API).
  */
@@ -28,6 +29,7 @@ class StylingRuleApiController extends Controller
     {
         $data = $request->validate([
             'shoe_type' => ['nullable', 'string', 'max:40'],
+            'context' => ['nullable', 'string', 'max:40'],
             'dimension' => ['nullable', Rule::in(StylingRule::DIMENSIONS)],
             'source' => ['nullable', Rule::in(StylingRule::SOURCES)],
             'min_score' => ['nullable', 'numeric', 'min:0', 'max:1'],
@@ -39,6 +41,9 @@ class StylingRuleApiController extends Controller
             $withGeneral = $request->boolean('with_general', true);
             $query->where(fn ($q) => $q->where('shoe_type', $data['shoe_type'])
                 ->when($withGeneral, fn ($q) => $q->orWhereNull('shoe_type')));
+        }
+        if (($data['context'] ?? null) !== null) {
+            $data['context'] === 'none' ? $query->whereNull('context') : $query->where('context', $data['context']);
         }
         foreach (['dimension', 'source'] as $field) {
             if (isset($data[$field])) {
@@ -59,6 +64,7 @@ class StylingRuleApiController extends Controller
         $data = $request->validate([
             'rules' => ['required', 'array', 'min:1', 'max:'.self::MAX_RULES],
             'rules.*.shoe_type' => ['nullable', 'string', 'max:40', self::SLUG],
+            'rules.*.context' => ['nullable', 'string', 'max:40', self::SLUG],
             'rules.*.dimension' => ['required', Rule::in(StylingRule::DIMENSIONS)],
             'rules.*.value' => ['required', 'string', 'max:60', self::SLUG],
             'rules.*.relation' => ['required', Rule::in(StylingRule::RELATIONS)],
@@ -77,6 +83,7 @@ class StylingRuleApiController extends Controller
             foreach ($data['rules'] as $row) {
                 $rule = $user->stylingRules()->firstOrNew([
                     'shoe_key' => (string) ($row['shoe_type'] ?? ''),
+                    'context_key' => (string) ($row['context'] ?? ''),
                     'dimension' => $row['dimension'],
                     'value' => $row['value'],
                     'source' => $row['source'],
@@ -84,6 +91,7 @@ class StylingRuleApiController extends Controller
                 $result[$rule->exists ? 'updated' : 'created']++;
                 $rule->fill([
                     'shoe_type' => $row['shoe_type'] ?? null,
+                    'context' => $row['context'] ?? null,
                     'relation' => $row['relation'],
                     'score' => $row['score'] ?? 0,
                     'evidence_count' => $row['evidence_count'] ?? 0,

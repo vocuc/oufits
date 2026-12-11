@@ -5,7 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Một nhận định phối đồ: "<loại giày> + <khía cạnh> = <giá trị> thì hợp / rất hợp / nên tránh". */
+/**
+ * Một nhận định phối đồ: "<loại giày> [+ <nhãn dịp / gu>] + <khía cạnh> = <giá trị> thì hợp / rất hợp / nên tránh".
+ * context (2026-12-11) = hashtag nhãn (henho, dihoc, tieuthu...): luật chỉ áp khi phối cho nhãn đó; null = mọi dịp.
+ */
 class StylingRule extends Model
 {
     public const DIMENSIONS = ['occasion', 'season', 'style', 'bottom', 'outer', 'color', 'socks', 'age', 'taste', 'pose', 'other'];
@@ -16,7 +19,7 @@ class StylingRule extends Model
 
     protected $guarded = ['id'];
 
-    protected $hidden = ['shoe_key', 'user_id'];
+    protected $hidden = ['shoe_key', 'context_key', 'user_id'];
 
     protected function casts(): array
     {
@@ -44,7 +47,7 @@ class StylingRule extends Model
      */
     public static function forbiddenPairs(int $userId): array
     {
-        return static::query()->where('user_id', $userId)->where('relation', 'avoid')->where('is_confirmed', true)
+        return static::query()->where('user_id', $userId)->where('relation', 'avoid')->where('is_confirmed', true)->whereNull('context')
             ->whereNotNull('shoe_type')->whereIn('dimension', self::HASHTAG_DIMENSIONS)
             ->get(['shoe_type', 'value'])
             ->map(fn (StylingRule $r) => [Hashtag::normalize($r->shoe_type), Hashtag::normalize($r->value)])
@@ -54,6 +57,9 @@ class StylingRule extends Model
 
     protected static function booted(): void
     {
-        static::saving(fn (StylingRule $rule) => $rule->shoe_key = (string) ($rule->shoe_type ?? ''));
+        static::saving(function (StylingRule $rule) {
+            $rule->shoe_key = (string) ($rule->shoe_type ?? '');
+            $rule->context_key = (string) ($rule->context ?? '');
+        });
     }
 }

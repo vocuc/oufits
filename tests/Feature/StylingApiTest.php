@@ -78,6 +78,33 @@ class StylingApiTest extends TestCase
         $this->assertSame(0.6, $user->stylingRules()->where('source', 'ootd_stats')->where('shoe_type', 'giaysneaker')->first()->score);
     }
 
+    public function test_rules_with_context_are_separate_and_filterable(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->issueApiToken();
+        $base = ['shoe_type' => 'giaycaogot', 'dimension' => 'bottom', 'value' => 'dammini', 'source' => 'claude'];
+
+        $this->withToken($token)->putJson('/api/styling-rules', ['rules' => [
+            $this->rule([...$base, 'relation' => 'best']),
+            $this->rule([...$base, 'context' => 'dihoc', 'relation' => 'avoid']),
+            $this->rule([...$base, 'context' => 'henho', 'relation' => 'best']),
+        ]])->assertOk()->assertJsonPath('data', ['created' => 3, 'updated' => 0]);
+        $this->withToken($token)->putJson('/api/styling-rules', ['rules' => [
+            $this->rule([...$base, 'context' => 'dihoc', 'relation' => 'good']),
+        ]])->assertOk()->assertJsonPath('data', ['created' => 0, 'updated' => 1]);
+
+        $this->withToken($token)->getJson('/api/styling-rules?context=dihoc')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.relation', 'good')->assertJsonMissingPath('data.0.context_key');
+        $this->withToken($token)->getJson('/api/styling-rules?context=none')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.context', null);
+        $this->withToken($token)->putJson('/api/styling-rules', ['rules' => [$this->rule([...$base, 'context' => 'Đi học'])]])
+            ->assertUnprocessable();
+
+        // Luật "tránh" theo nhãn đã duyệt KHÔNG thành luật cấm phối chung
+        $user->stylingRules()->where('context', 'dihoc')->update(['relation' => 'avoid', 'is_confirmed' => true]);
+        $this->assertSame([], StylingRule::forbiddenPairs($user->id));
+    }
+
     public function test_rules_index_filters_and_is_per_account(): void
     {
         $user = User::factory()->create();

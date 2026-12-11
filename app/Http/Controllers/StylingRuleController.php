@@ -66,7 +66,7 @@ class StylingRuleController extends Controller
             foreach ($shoes as $shoe) {
                 foreach ($values as $value) {
                     $user->stylingRules()->updateOrCreate(
-                        ['shoe_key' => $shoe, 'dimension' => $data['dimension'], 'value' => $value, 'source' => 'user'],
+                        ['shoe_key' => $shoe, 'context_key' => '', 'dimension' => $data['dimension'], 'value' => $value, 'source' => 'user'],
                         ['shoe_type' => $shoe, 'relation' => 'avoid', 'score' => 1, 'note' => $data['note'] ?? null, 'is_confirmed' => true],
                     );
                 }
@@ -100,10 +100,10 @@ class StylingRuleController extends Controller
         return redirect()->route('styling-rules.index')->with('status', 'Đã xoá luật.');
     }
 
-    /** Luật API áp dụng được: có loại giày + khía cạnh là hashtag. */
+    /** Luật API áp dụng được: có loại giày, mọi dịp (không theo nhãn) + khía cạnh là hashtag. */
     private function enforceable(StylingRule $rule): bool
     {
-        return $rule->shoe_type !== null && in_array($rule->dimension, StylingRule::HASHTAG_DIMENSIONS, true);
+        return $rule->shoe_type !== null && $rule->context === null && in_array($rule->dimension, StylingRule::HASHTAG_DIMENSIONS, true);
     }
 
     /** @return string[] */

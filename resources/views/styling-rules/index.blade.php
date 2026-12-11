@@ -46,6 +46,9 @@
                     <div class="hooks__row" id="luat-{{ $rule->id }}" style="grid-template-columns:minmax(0,3fr) minmax(0,2fr) auto">
                         <div>
                             <b>{{ $rule->shoe_type ?? 'Mọi giày' }}</b>
+                            @if ($rule->context)
+                                <span class="muted">khi</span> <code>{{ $rule->context }}</code>
+                            @endif
                             <span class="muted">✕ {{ $dimensions[$rule->dimension] ?? 'Khác' }}:</span>
                             <code>{{ $rule->value }}</code>
                             @if ($rule->note)

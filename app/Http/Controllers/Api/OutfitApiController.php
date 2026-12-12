@@ -71,7 +71,7 @@ class OutfitApiController extends Controller
             ->orderByDesc('created_at')->orderByDesc('id')
             ->skip($offset)->take($limit)
             ->get()
-            ->map(fn (Outfit $o) => $this->present($o));
+            ->map(fn (Outfit $o) => self::present($o));
 
         return response()->json([
             'data' => $outfits,
@@ -128,7 +128,7 @@ class OutfitApiController extends Controller
             $outfit->replaceCover($request->file('cover'));
         }
 
-        return response()->json(['data' => $this->present($outfit->load('hashtags'))], 201);
+        return response()->json(['data' => self::present($outfit->load('hashtags'))], 201);
     }
 
     /** Gắn / thay ảnh bìa cho outfit đã có (multipart, trường "cover"). */
@@ -139,7 +139,7 @@ class OutfitApiController extends Controller
         $request->validate(['cover' => ['required', ...array_slice(self::COVER_RULES, 1)]]);
         $outfit->replaceCover($request->file('cover'));
 
-        return response()->json(['data' => $this->present($outfit->load('hashtags'))]);
+        return response()->json(['data' => self::present($outfit->load('hashtags'))]);
     }
 
     /**
@@ -219,7 +219,7 @@ class OutfitApiController extends Controller
         $names = array_values(array_diff(array_unique([...$current, ...$add]), $remove));
         DB::transaction(fn () => $outfit->syncHashtags($names));
 
-        return response()->json(['data' => $this->present($outfit->load('hashtags'))]);
+        return response()->json(['data' => self::present($outfit->load('hashtags'))]);
     }
 
     /** @return list<string> hashtag đã chuẩn hoá */
@@ -279,7 +279,7 @@ class OutfitApiController extends Controller
         ]]);
     }
 
-    private function present(Outfit $outfit): array
+    public static function present(Outfit $outfit): array
     {
         return [
             'id' => $outfit->id,

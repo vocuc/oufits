@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\CoverImage;
+use App\Support\OutfitScorer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -123,6 +124,8 @@ class Outfit extends Model
 
         $this->hashtags()->sync($ids);
         Hashtag::pruneUnused();
+        // Điểm theo loại giày tính sẵn (a90-fe note/diem-outfit-theo-giay.txt)
+        OutfitScorer::rescoreOutfit($this);
     }
 
     /** Disk lưu ảnh bìa (mặc định S3, đổi bằng COVER_DISK). */

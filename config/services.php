@@ -28,6 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // A51: danh sách loại giày dùng chung (GET /shoe-types, công khai) cho điểm outfit theo giày
+    'a51' => [
+        'api_url' => env('A51_API_URL', 'https://admin.a51.vn/api/v1'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

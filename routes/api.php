@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\GuidelineApiController;
 use App\Http\Controllers\Api\OutfitApiController;
 use App\Http\Controllers\Api\OutfitHashtagApiController;
 use App\Http\Controllers\Api\OutfitLayoutApiController;
+use App\Http\Controllers\Api\OutfitScoreApiController;
 use App\Http\Controllers\Api\OutfitThemeApiController;
 use App\Http\Controllers\Api\RenderApiController;
 use App\Http\Controllers\Api\StylingIdeaApiController;
@@ -27,6 +28,9 @@ Route::middleware(EnsureApiToken::class)->group(function () {
     Route::get('outfit-hashtags', [OutfitHashtagApiController::class, 'index']);
     Route::get('outfit-hashtags/count', [OutfitHashtagApiController::class, 'count']);
     Route::get('compose', [OutfitApiController::class, 'compose']);
+    // Điểm outfit theo loại giày tính sẵn (a90-fe note/diem-outfit-theo-giay.txt): worker phối đồ + lệnh lập kế hoạch
+    Route::get('outfit-scores/ranked', [OutfitScoreApiController::class, 'ranked']);
+    Route::get('outfit-scores/summary', [OutfitScoreApiController::class, 'summary']);
 
     // Kho kiến thức phối đồ Claude học được (D:\FlowKit\a51-skills\outfit-video\thiet-ke-kien-thuc.txt)
     Route::get('styling-rules', [StylingRuleApiController::class, 'index']);

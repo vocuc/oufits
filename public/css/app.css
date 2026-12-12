@@ -371,3 +371,23 @@ main { padding-top: 20px; padding-bottom: 48px; }
 .hooks__actions { grid-column: 1 / -1; justify-content: flex-end; }
 .hooks__row:not(.hooks__row--head):not(.hooks__row--new) { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 @media (max-width: 700px) { .hooks__row { grid-template-columns: 1fr; } .hooks__row--head { display: none; } }
+
+/* Trang "Điểm theo giày" (/shoe-scores) */
+.sscore__form { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.sscore__form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.sscore__form select, .sscore__form input:not([type=checkbox]) {
+    padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; min-width: 150px;
+}
+.sscore__form .sscore__check { display: flex; align-items: center; gap: 6px; color: var(--text); padding-bottom: 8px; }
+.sscore__stats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sscore__head { display: flex; align-items: center; gap: 8px; }
+.sscore__score { font-weight: 700; font-size: 18px; }
+.sscore__dip { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.sscore__hits { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.sscore__hit { font-size: 12px; border-radius: 6px; padding: 1px 6px; background: var(--bg); border: 1px solid var(--line); }
+.sscore--good { color: #2e7d32; }
+.sscore--bad { color: var(--danger); }
+.chip.sscore--good { border-color: #2e7d32; }
+.chip.sscore--bad { border-color: var(--danger); }
+.sscore__card--cam { opacity: .6; }
+@media (prefers-color-scheme: dark) { .sscore--good { color: #66bb6a; } .chip.sscore--good { border-color: #66bb6a; } }

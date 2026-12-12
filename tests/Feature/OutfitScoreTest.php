@@ -173,4 +173,22 @@ class OutfitScoreTest extends TestCase
         $this->assertSame(['tag' => 'dilam', 'tong' => 1, 'phoi_duoc' => 1], $data['dilam']);
         $this->assertSame(0, $data['henho']['tong']);
     }
+
+    public function test_page_lists_outfits_by_shoe_score(): void
+    {
+        $this->rule('giaymule', 'vaybody', 'best', context: 'sexy');
+        $this->rule(null, 'vaybody', 'avoid', context: 'dilam');
+        $this->rule('giaymule', 'tatcao', 'avoid', source: 'user', confirmed: true);
+        $this->outfit(['vaybody', 'sexy']);
+        $this->outfit(['aothun', 'sexy']);
+        $this->outfit(['vaybody', 'tatcao']);
+        $other = User::factory()->create()->outfits()->create(['title' => 'Outfit người khác', 'items' => '- a']);
+
+        $this->actingAs($this->user)->get('/shoe-scores?shoe=giaymule&gu=sexy&dip=dilam')->assertOk()
+            ->assertSee('Điểm outfit theo loại giày')->assertSee('vaybody +2')->assertSee('dilam -3')
+            ->assertSee('1 phối được')->assertDontSee('Outfit người khác')->assertDontSee('vaybody tatcao');
+        $this->get('/shoe-scores?shoe=giaymule&cam=1')->assertOk()->assertSee('tatcao cấm')->assertSee('1 bị cấm');
+        $this->get('/shoe-scores')->assertOk()->assertSee('giaycaogot'); // mặc định loại giày đầu danh sách
+        $this->get('/shoe-scores?shoe=giaylalam')->assertSessionHasErrors('shoe');
+    }
 }

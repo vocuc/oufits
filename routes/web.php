@@ -10,6 +10,7 @@ use App\Http\Controllers\OutfitShareController;
 use App\Http\Controllers\OutfitThemeController;
 use App\Http\Controllers\RenderController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\ShoeScoreController;
 use App\Http\Controllers\StylingRuleController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,6 +72,8 @@ Route::middleware('auth')->group(function () {
     Route::post('styling-rules', [StylingRuleController::class, 'store'])->name('styling-rules.store');
     Route::put('styling-rules/{rule}', [StylingRuleController::class, 'update'])->name('styling-rules.update')->whereNumber('rule');
     Route::delete('styling-rules/{rule}', [StylingRuleController::class, 'destroy'])->name('styling-rules.destroy')->whereNumber('rule');
+
+    Route::get('shoe-scores', [ShoeScoreController::class, 'index'])->name('shoe-scores.index');
 
     Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::post('settings/token', [SettingsController::class, 'issueToken'])->name('settings.token');

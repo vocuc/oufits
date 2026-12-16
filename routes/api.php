@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\OutfitApiController;
 use App\Http\Controllers\Api\OutfitHashtagApiController;
 use App\Http\Controllers\Api\OutfitLayoutApiController;
 use App\Http\Controllers\Api\OutfitScoreApiController;
+use App\Http\Controllers\Api\OutfitSearchApiController;
 use App\Http\Controllers\Api\OutfitThemeApiController;
 use App\Http\Controllers\Api\RenderApiController;
 use App\Http\Controllers\Api\StylingIdeaApiController;
@@ -31,6 +32,9 @@ Route::middleware(EnsureApiToken::class)->group(function () {
     // Điểm outfit theo loại giày tính sẵn (a90-fe note/diem-outfit-theo-giay.txt): worker phối đồ + lệnh lập kế hoạch
     Route::get('outfit-scores/ranked', [OutfitScoreApiController::class, 'ranked']);
     Route::get('outfit-scores/summary', [OutfitScoreApiController::class, 'summary']);
+    // Tìm bộ đồ cho cả bài theo món / màu + điểm từng loại giày (lệnh lập kế hoạch chọn bộ đồ, 2026-12-17). POST vì danh
+    // sách loại trừ dài, không ghi gì
+    Route::post('outfit-search', OutfitSearchApiController::class);
 
     // Kho kiến thức phối đồ Claude học được (D:\FlowKit\a51-skills\outfit-video\thiet-ke-kien-thuc.txt)
     Route::get('styling-rules', [StylingRuleApiController::class, 'index']);

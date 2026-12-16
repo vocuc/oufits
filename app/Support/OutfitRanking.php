@@ -27,7 +27,7 @@ class OutfitRanking
      * Không có gu: điểm dịp làm điểm xếp hạng; không có cả hai: điểm chung.
      *
      * @param  array{gu?: ?string, dip?: ?string, must_tag?: ?string, prefer_first?: ?string, prefer_tags?: string[],
-     *               season?: string[], skip_tags?: string[], exclude?: int[], recent?: int[], keep_forbidden?: bool}  $o
+     *               season?: string[], skip_tags?: string[], exclude?: int[], recent?: int[], only?: int[], keep_forbidden?: bool}  $o
      * @return array<int, array>
      */
     public static function rank(User $user, array $shoe, array $o): array
@@ -45,7 +45,8 @@ class OutfitRanking
         $base = $user->outfits()->getQuery()->whereNotNull('cover_path')
             ->when($o['must_tag'] ?? null, fn ($q, $tag) => $q->whereHas('hashtags', fn ($h) => $h->where('name', $tag)))
             ->when($o['skip_tags'] ?? [], fn ($q, $tags) => $q->whereDoesntHave('hashtags', fn ($h) => $h->whereIn('name', $tags)))
-            ->when($o['exclude'] ?? [], fn ($q, $ids) => $q->whereNotIn('outfits.id', $ids));
+            ->when($o['exclude'] ?? [], fn ($q, $ids) => $q->whereNotIn('outfits.id', $ids))
+            ->when(isset($o['only']), fn ($q) => $q->whereIn('outfits.id', $o['only']));
         $allowed = (clone $base)->withoutStylingConflicts($user->id, $shoe['ootd_shoes'])->pluck('outfits.id')->all();
         // keep_forbidden (trang xem): lấy cả outfit vi phạm luật cấm phối, đánh dấu forbidden
         $ids = empty($o['keep_forbidden']) ? $allowed : $base->pluck('outfits.id')->all();
